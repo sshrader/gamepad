@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Game Pad: play games, launch coins</title>
+<meta name="description" content="Play little games and launch a Solana coin on Raydium LaunchLab, from your own wallet.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Game Pad">
+<meta property="og:title" content="Game Pad: play games, launch coins">
+<meta property="og:description" content="Play little games and launch a Solana coin on Raydium LaunchLab, from your own wallet.">
+<meta property="og:url" content="__BASE__/">
+<meta property="og:image" content="__BASE__/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Game Pad: play games, launch coins">
+<meta name="twitter:description" content="Play little games and launch a Solana coin on Raydium LaunchLab, from your own wallet.">
+<meta name="twitter:image" content="__BASE__/share-card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght,SOFT@9..144,600..700,100&display=swap">
+<meta name="theme-color" content="#0d0a1c">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="app">
+<aside class="side">
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ffcf3f"/><rect x="8" y="20" width="48" height="26" rx="13" fill="#141029"/><path d="M20 27v12M14 33h12" stroke="#ffcf3f" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="36" r="3.5" fill="#ffcf3f"/><circle cx="47" cy="29" r="3.5" fill="#ffcf3f"/></svg><span>Game Pad</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="#play" data-tab="play" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5 5 0 010 10H7A5 5 0 017 7zM8 10v4M6 12h4M15 13h.01M17 11h.01"/></svg><span>Play</span></a>
+    <a href="#explore" data-tab="explore"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Coins</span></a>
+    <a href="#create" data-tab="create"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg><span>Launch</span></a>
+    <a href="#fees" data-tab="fees"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Claim fees</span></a>
+    <a href="#guide" data-tab="guide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg><span>Docs</span></a>
+  </nav>
+  <div class="sidefoot"><button class="linkbtn" id="wbtn" type="button"><span id="wlabel">Connect Wallet</span></button><span class="net">Network <b id="net">Solana Devnet</b></span></div>
+</aside>
+<main class="main">
+  <!-- Arcade -->
+  <section id="tab-play">
+    <div class="intro">
+      <h1>Play a game. <span>Launch a coin.</span></h1>
+      <p class="lead">Quick browser games, and a Raydium LaunchLab launchpad on the same pad. No wallet needed to play.</p>
+      <div class="cta"><a href="#create" data-tab="create" class="btn go lg">Launch a coin</a><a href="#explore" data-tab="explore" class="btn lg">See launched coins</a></div>
+    </div>
+    <div class="games" id="games"></div>
+    <div class="stage" id="stage" hidden>
+      <div class="stagehead"><h2 id="gname"></h2><span class="scores">Score <b id="gscore">0</b> · Best <b id="gbest">0</b></span><button class="btn" id="gpause" type="button">Pause</button><button class="btn" id="gclose" type="button">Close</button></div>
+      <div class="screen">
+        <canvas id="gcanvas" width="480" height="480" tabindex="0" aria-label="Game screen"></canvas>
+        <div class="gover" id="gover"><b id="gtitle"></b><button class="btn go lg" id="gstart" type="button">Start</button></div>
+      </div>
+      <div class="gpad" id="gpad"></div>
+      <p class="note" id="ghelp"></p>
+    </div>
+  </section>
+
+  <!-- Coins -->
+  <section id="tab-explore" hidden>
+    <div class="sect"><h2>Launched coins</h2><p>Coins launched from Game Pad. Open one to see its public on-chain numbers.</p></div>
+    <div class="ca" id="cabar" hidden><span><b>CA:</b> <code id="catext"></code></span><button class="btn" id="cacopy" type="button">Copy CA</button></div>
+    <div class="ticker" id="ticker" hidden><div class="trk" id="trk"></div></div>
+    <div class="finder">
+      <input type="text" id="search" placeholder="Search name or ticker" aria-label="Search name or ticker" maxlength="32">
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note" id="lempty" hidden></p>
+    <p class="note" id="lcount"></p>
+  </section>
+
+  <!-- Create Coins -->
+  <section id="tab-create" hidden>
+    <div class="hero-batch">
+      <h1>Launch your coin</h1>
+      <p>One coin at a time, on Raydium LaunchLab, from your own wallet.</p>
+    </div>
+    <div class="step" id="aibox" hidden>
+      <h3>AI ideas</h3>
+      <div class="in">
+        <p class="note">Say what your coin is about, name it if you like, then use a ticker and logo for your coin.</p>
+        <div class="aifield"><label for="aiidea">Your idea</label><input type="text" id="aiidea" maxlength="300" placeholder="A sleepy robot that farms moon cabbages"></div>
+        <div class="aifield"><label for="ainame">Coin Name</label><input type="text" id="ainame" maxlength="32" placeholder="Leave empty and AI suggests names" autocomplete="off">
+          <label class="check" hidden><input type="checkbox" id="aiall"> Use for all coins</label></div>
+        <div class="aiask"><button class="btn go" id="aigo" type="button">Get tickers and logos</button></div>
+        <div class="msg" id="aimsg"></div>
+        <div class="aicards" id="aicards"></div>
+        <p class="note" id="aifine" hidden>AI suggestions can resemble existing names or art. Check them yourself before launching.</p>
+      </div>
+    </div>
+
+    <div id="coins"></div>
+    <div class="row" style="margin-bottom:12px" hidden><button class="btn" id="add" type="button">+ Add another coin</button><span class="note" id="addnote"></span></div>
+
+    <div class="bottom" id="bottom">
+      <span class="who" id="summary">1 coin</span>
+      <span class="grow"></span>
+      <button class="btn go lg" id="rev" type="button">Review Launch</button>
+      <button class="btn" id="air" type="button" hidden>Get 1 devnet SOL</button>
+      <span class="fine2">Solana network fees are paid in SOL.</span>
+    </div>
+    <div class="msg" id="msg" style="margin-top:6px"></div>
+
+    <div class="review" id="review" hidden>
+      <h3>Review your launch</h3>
+      <p class="note" id="rvvenue" style="margin:0 0 12px"></p>
+      <div id="rvlist"></div>
+      <p id="rvtotal" style="margin:8px 0 0;font-weight:700"></p>
+      <div class="row"><button class="btn go lg" id="go" type="button">Launch</button><button class="btn" id="edit" type="button">Edit</button></div>
+      <p class="note" id="rvnote" style="margin:8px 0 0"></p>
+    </div>
+    <div class="log" id="log"></div>
+    <div id="results"></div>
+  </section>
+
+  <template id="coinform">
+    <div class="step coinform">
+      <h3><span class="title">Coin</span> <button class="cp remove" type="button">Remove</button></h3>
+      <div class="in"><table class="form"><tbody>
+        <tr><td class="k"><label>Coin Name <span class="req">*</span></label></td><td><input type="text" class="nm" maxlength="32" placeholder="Block Party" autocomplete="off"></td><td class="h">Name shown</td></tr>
+        <tr class="airow"><td class="k"></td><td><button type="button" class="btn aifill">Make ticker and logo</button><div class="aifillmsg msg" role="status"></div></td><td class="h">AI keeps your name</td></tr>
+        <tr><td class="k"><label>Ticker Symbol <span class="req">*</span></label></td><td><input type="text" class="tk short" maxlength="10" placeholder="BLOCK" autocomplete="off"></td><td class="h">1 to 10 letters or digits</td></tr>
+        <tr><td class="k"><label>Coin Image <span class="req">*</span></label></td><td><input type="file" class="logofile" accept="image/png,image/jpeg,image/webp,image/gif"> <span class="thumb">&#9671;</span></td><td class="h">Up to 8 MB</td></tr>
+        <tr><td class="k"><label>Your First Buy</label></td><td><input type="text" class="buy short" value="0.1" inputmode="decimal"> SOL</td><td class="h buyhint"></td></tr>
+        <tr><td class="k"><label>Description</label></td><td><textarea class="ds" maxlength="500"></textarea></td><td class="h">Optional</td></tr>
+      </tbody></table>
+      <details><summary>Optional links</summary><table class="form"><tbody>
+        <tr><td class="k"><label>Twitter / X</label></td><td><input type="text" class="tw" placeholder="@yourcoin or a post link" maxlength="120"></td><td class="h">Handle or x.com link</td></tr>
+        <tr><td class="k"><label>Website</label></td><td><input type="text" class="ws" placeholder="https://yourcoin.xyz" maxlength="120"></td><td class="h">https://</td></tr>
+        <tr><td class="k"><label>After Launch</label></td><td><select class="og" aria-label="After launch"><option value="">Stay on this page</option><option value="gmgn">Open this coin on GMGN</option><option value="padre">Open this coin on Padre</option></select></td><td class="h">Opens a new tab. Allow pop-ups to open more than one</td></tr>
+      </tbody></table></details>
+      </div>
+    </div>
+  </template>
+
+  <!-- Creator fees -->
+  <section id="tab-fees" hidden>
+    <div class="sect"><h2>Creator Fees</h2><p>Connect the wallet you launched from. Your Raydium LaunchLab creator fees collect in one vault for all your coins.</p></div>
+    <div class="row" style="margin-top:0"><button class="btn go" id="feechk" type="button">Check My Fees</button></div>
+    <div class="log" id="feelog"></div>
+    <div id="feelist"></div>
+  </section>
+
+  <!-- Launch guide -->
+  <section id="tab-guide" hidden>
+    <div class="sect"><h2>Launch Guide</h2>
+      <ol>
+        <li>Press <b>Connect Wallet</b> and approve Phantom.</li>
+        <li>Fill in your coin: name, ticker, image and first buy.</li>
+        <li>Press <b>Review Launch</b>, check your coin, then <b>Launch</b>.</li>
+        <li>Sign the free sign-in message, then approve the launch transaction.</li>
+      </ol>
+      <p><b>Does Game Pad hold my SOL?</b> No. You sign every transaction in your own wallet and pay its fees.</p>
+      <p><b>Where do the coins trade?</b> On a Raydium LaunchLab bonding curve. A coin that fills its curve moves to a Raydium CPMM pool.</p>
+      <p><b>Can I launch more than one coin?</b> One at a time. Launch your coin, then come back and launch the next.</p>
+      <p><b>Can I try it first?</b> Yes. Game Pad starts on devnet, which uses free test money.</p>
+      <p><b>Do the games cost anything?</b> No. They run in your browser, need no wallet, and keep your best score on this device.</p>
+    </div>
+  </section>
+
+  <p class="fine">Launching creates real coins on Solana's <span id="fnet">devnet</span>. You sign every transaction in your own wallet and pay its fees; Game Pad never holds your SOL. A coin can lose all of its value. Game Pad does not vouch for any coin launched here. Nothing here is financial advice.</p>
+</main>
+
+<script src="/launch.js"></script>
+<script src="/games.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
