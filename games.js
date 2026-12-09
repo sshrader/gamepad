@@ -35,8 +35,8 @@
       if (turns.length) dir = turns.shift();
       var x = body[0][0] + dir[0], y = body[0][1] + dir[1];
       var eats = !!coin && coin[0] === x && coin[1] === y;
-      if (!eats) body.pop(); // the tail moves out of the way first
-      if (x < 0 || y < 0 || x >= N || y >= N || taken(x, y)) { s.over = true; return; }
+      var tail = eats ? null : body.pop(); // the tail moves out of the way first
+      if (x < 0 || y < 0 || x >= N || y >= N || taken(x, y)) { if (tail) body.push(tail); s.over = true; return; }
       body.unshift([x, y]);
       if (eats) { s.score++; place(); }
     };
