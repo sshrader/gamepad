@@ -222,6 +222,8 @@ body.app:before{margin:0 0 0 -220px;position:relative;z-index:4}
 .intro h1{margin:0;font:800 clamp(32px,5.4vw,56px)/1.05 var(--head);letter-spacing:-.04em}
 .intro h1 span{color:var(--accent)}
 .intro p.lead{margin:14px 0 20px;color:var(--dim);font-size:17px;max-width:34em}
+.visitors{margin:16px 0 0;font:500 13px var(--mono);color:var(--dim)}
+.visitors b{color:var(--teal);font-size:15px}
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
 .gamecard{text-align:left;font:inherit;color:var(--ink);cursor:pointer;background:var(--panel);border:2px solid var(--line2);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .gamecard:hover,.gamecard.on{border-color:var(--accent)}

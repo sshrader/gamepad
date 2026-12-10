@@ -32,6 +32,17 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
   const post = async (p, body, tok) => { const r = await fetch(base + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}), body: JSON.stringify(body) }); return { status: r.status, json: await r.json() }; };
   const state = async () => (await fetch(base + '/api/state')).json();
 
+  // Unique visitors: one per network address, repeats and bots do not count.
+  const visit = async (ip, agent) => (await (await fetch(base + '/api/visit', { method: 'POST', headers: { 'x-forwarded-for': ip, 'user-agent': agent || 'Mozilla/5.0' } })).json()).visitors;
+  check('first visitor counts', await visit('203.0.113.5') === 1);
+  check('the same visitor counts once', await visit('203.0.113.5, 167.82.173.9') === 1);
+  check('another visitor counts', await visit('198.51.100.7') === 2);
+  check('bots do not count', await visit('198.51.100.8', 'Googlebot/2.1') === 2);
+  check('one IPv6 network counts once', await visit('2001:db8:1:2::1') === 3 && await visit('2001:0db8:0001:0002:aaaa:bbbb:cccc:dddd') === 3);
+  const saved = require('fs').readFileSync(require('path').join(process.env.DATA_DIR, 'visitors.txt'), 'utf8');
+  check('addresses are not saved', !saved.includes('203.0.113') && !saved.includes('2001'));
+  check('the count survives a restart', require('../visitors').counter(process.env.DATA_DIR).visit({ headers: {}, socket: { remoteAddress: '203.0.113.5' } }) === 3);
+
   const st = await state();
   check('starts on devnet with one coin per launch', st.cluster === 'devnet' && st.maxBatch === 1);
   check('the page is told to use the private devnet RPC, but not its address', st.devnetProxy === true && !JSON.stringify(st).includes(String(rpc.address().port)));

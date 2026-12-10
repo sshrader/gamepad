@@ -8,10 +8,12 @@ const art = require('./og');
 const chain = require('./chain');
 const ai = require('./ai');
 const { coinNotes } = require('./notes');
+const { counter } = require('./visitors');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = process.env.DATA_DIR || (fs.existsSync('/data') ? '/data' : path.join(__dirname, 'data'));
 fs.mkdirSync(DATA_DIR, { recursive: true });
+const visitors = counter(DATA_DIR);
 const INDEX = path.join(__dirname, 'index.html');
 const COIN_PAGE = path.join(__dirname, 'coin.html');
 
@@ -537,6 +539,7 @@ function serveStatic(res, file, type, extra) {
 const server = http.createServer(async (req, res) => {
   try {
     const uu = new URL(req.url, 'http://x'); const p = uu.pathname;
+    if (req.method === 'POST' && p === '/api/visit') return send(res, 200, { visitors: visitors.visit(req) });
     if (req.method === 'POST' && p === '/api/ai/ideas') return await aiIdeas(req, res);
     if (req.method === 'POST' && p === '/api/ai/logo') return await aiLogo(req, res);
     if (req.method === 'POST' && p === '/api/challenge') return await challenge(req, res);

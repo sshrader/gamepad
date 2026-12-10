@@ -364,3 +364,11 @@
     }
   });
 })();
+
+// Unique visitors, counted once per page load. If it cannot be read, the line stays hidden.
+fetch('/api/visit',{method:'POST'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(!j||!(j.visitors>0))return;
+  document.getElementById('vcount').textContent=j.visitors.toLocaleString();
+  document.getElementById('vlabel').textContent=j.visitors===1?'unique visitor':'unique visitors';
+  document.getElementById('visitors').hidden=false;
+}).catch(function(){});
