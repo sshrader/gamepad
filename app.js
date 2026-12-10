@@ -12,6 +12,7 @@
   function showTab(name){
     if(TABS.indexOf(name)<0)name='play';
     TABS.forEach(function(t){$('tab-'+t).hidden=t!==name});
+    $('vfoot').hidden=name!=='play'; // the visitor count belongs to the main page
     if(name!=='play'&&window.GamePadArcade)window.GamePadArcade.stop();
     [].slice.call(document.querySelectorAll('.nav a')).forEach(function(a){var on=a.dataset.tab===name;a.className=on?'on':'';if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   }
