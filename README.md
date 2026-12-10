@@ -6,7 +6,7 @@ Status: first build. **Launching has not been run against a live network.** Test
 
 ## What is in it
 
-- **Play**: Coin Snake, Rug Dodge and Brick Breaker. No wallet needed. Best scores stay in the visitor's browser.
+- **Play**: Sky Hop, Coin Snake, Rug Dodge and Brick Breaker. No wallet needed. Best scores stay in the visitor's browser.
 - **Coins**: coins launched from this site, each with a page of public on-chain numbers.
 - **Launch**: name, ticker, image and first buy, then approve in Phantom.
 - **Claim fees**: the launcher's LaunchLab creator fees.

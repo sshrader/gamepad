@@ -1,4 +1,4 @@
-// Game Pad arcade: three small canvas games. No libraries, no wallet, no server calls. Best scores stay in this browser.
+// Game Pad arcade: small canvas games. No libraries, no wallet, no server calls. Best scores stay in this browser.
 // To add a game, add an entry to GAMES: create(rnd) returns { score, over, step(dt), draw(g), press(dir), release(dir), point(x) }.
 (function () {
   var W = 480, H = 480;
@@ -139,7 +139,92 @@
     return s;
   }
 
+  // ---- Sky Hop ----
+  // An endless climb. The robot bounces by itself; the player only steers. Heights are measured upwards from the floor.
+  function hop(rnd) {
+    var s = { score: 0, over: false };
+    var G = 1500, JUMP = 620, SPRING = 960, SPEED = 340, PW = 70, FEET = 14;
+    var x = W / 2, y = 0, vy = JUMP, left = false, right = false, target = null, face = 1;
+    var cam = -60, top = 0, high = 0, coins = 0, time = 0;
+    var ledges = [{ x: 0, y: 0, w: W, kind: 'solid' }];
+    // A jump rises 128, so every solid ledge is at most 105 above the one before. Crumbling ones are only extras.
+    function grow() {
+      while (top < cam + H + 140) {
+        var hard = Math.min(1, top / 6000), gap = 48 + rnd() * 24 + hard * 33;
+        top += gap;
+        var moving = top > 700 && rnd() < 0.1 + hard * 0.3;
+        var k = { x: rnd() * (W - PW), y: top, w: PW, kind: moving ? 'moving' : 'solid', v: (rnd() < 0.5 ? -1 : 1) * (60 + hard * 70) };
+        if (!moving && rnd() < 0.07) k.spring = true;
+        else if (rnd() < 0.3) k.coin = true;
+        ledges.push(k);
+        if (top > 400 && rnd() < 0.22) ledges.push({ x: rnd() * (W - PW), y: top - gap / 2, w: PW, kind: 'crumbling' });
+      }
+    }
+    grow();
+    s.press = function (d) { if (d === 'left') { left = true; target = null; } if (d === 'right') { right = true; target = null; } };
+    s.release = function (d) { if (d === 'left') left = false; if (d === 'right') right = false; };
+    s.point = function (px) { target = Math.max(0, Math.min(W, px)); };
+    s.step = function (dt) {
+      if (s.over) return;
+      time += dt;
+      var move = (right ? 1 : 0) - (left ? 1 : 0);
+      if (target != null) move = Math.max(-1, Math.min(1, (target - x) / (SPEED * dt)));
+      if (move) face = move > 0 ? 1 : -1;
+      x = (x + move * SPEED * dt + W) % W; // off one side, back on the other
+      ledges.forEach(function (k) {
+        if (k.kind !== 'moving') return;
+        k.x += k.v * dt;
+        if (k.x < 0 || k.x > W - k.w) { k.v = -k.v; k.x = Math.max(0, Math.min(W - k.w, k.x)); }
+      });
+      var before = y;
+      vy -= G * dt; y += vy * dt;
+      if (vy < 0) for (var i = 0; i < ledges.length; i++) {
+        var k = ledges[i];
+        if (k.broken || before < k.y || y > k.y || x < k.x - FEET || x > k.x + k.w + FEET) continue;
+        if (k.kind === 'crumbling') { k.broken = true; k.fall = 0; continue; }
+        y = k.y; vy = k.spring ? SPRING : JUMP;
+        break;
+      }
+      ledges.forEach(function (k) {
+        if (k.broken) { k.fall += 300 * dt; k.y -= k.fall * dt; }
+        if (k.coin && Math.abs(x - (k.x + k.w / 2)) < 26 && Math.abs(y + 18 - (k.y + 22)) < 30) { k.coin = false; coins++; }
+      });
+      high = Math.max(high, y);
+      cam = Math.max(cam, y - H * 0.55);
+      s.score = Math.floor(high / 10) + coins * 10;
+      ledges = ledges.filter(function (k) { return k.y > cam - 30; });
+      grow();
+      if (y < cam - 40) s.over = true;
+    };
+    function robot(g, cx, feet) {
+      var t = feet - 34;
+      box(g, cx - 1.5, t - 9, 3, 9, INK); dot(g, cx, t - 11, 4, GOLD);            // antenna
+      box(g, cx - 15, t, 30, 25, TEAL); box(g, cx - 19, t + 7, 4, 10, VIOLET); box(g, cx + 15, t + 7, 4, 10, VIOLET);
+      box(g, cx - 11, t + 4, 22, 15, BG);                                           // screen face
+      box(g, cx - 7 + face * 2, t + 8, 4, 5, INK); box(g, cx + 3 + face * 2, t + 8, 4, 5, INK);
+      var squash = vy > JUMP * 0.6 ? 9 : 5;                                         // the spring it hops on
+      box(g, cx - 7, t + 25, 14, 3, INK); box(g, cx - 3, t + 28, 6, squash - 3, VIOLET); box(g, cx - 9, t + 25 + squash, 18, 4, PINK);
+    }
+    s.draw = function (g) {
+      var sy = function (v) { return H - (v - cam); };
+      for (var i = 0; i < 40; i++) box(g, (i * 131) % W, (((i * 97 + cam * (i % 3 + 1) * 0.12) % H) + H) % H, 2, 2, '#3a2f66');
+      ledges.forEach(function (k) {
+        var t = sy(k.y);
+        box(g, k.x, t, k.w, 11, k.kind === 'moving' ? VIOLET : k.kind === 'crumbling' ? PINK : GOLD);
+        if (k.kind === 'crumbling') { box(g, k.x + k.w * 0.32, t, 4, 11, BG); box(g, k.x + k.w * 0.66, t, 4, 11, BG); }
+        if (k.spring) { box(g, k.x + k.w / 2 - 11, t - 7, 22, 4, INK); box(g, k.x + k.w / 2 - 6, t - 4, 12, 4, PINK); }
+        if (k.coin) { var cy = t - 22 + Math.sin(time * 5 + k.x) * 2; dot(g, k.x + k.w / 2, cy, 8, GOLD); box(g, k.x + k.w / 2 - 1.5, cy - 4, 3, 8, BG); }
+      });
+      robot(g, x, sy(y));
+      // Near an edge, draw the other half on the far side.
+      if (x < 20) robot(g, x + W, sy(y)); else if (x > W - 20) robot(g, x - W, sy(y));
+    };
+    s.state = function () { return { x: x, y: y, vy: vy, cam: cam, ledges: ledges.map(function (k) { return { x: k.x + k.w / 2, y: k.y, kind: k.kind }; }) }; };
+    return s;
+  }
+
   var GAMES = [
+    { id: 'hop', name: 'Sky Hop', blurb: 'Bounce from ledge to ledge. How high can you climb?', help: 'Left and right arrows, or drag on the screen. Pink ledges crumble.', pad: ['left', 'right'], create: hop },
     { id: 'snake', name: 'Coin Snake', blurb: 'Eat coins, grow, and do not bite yourself.', help: 'Arrow keys or WASD. On a phone, swipe or use the buttons.', pad: ['left', 'up', 'down', 'right'], create: snake },
     { id: 'dodge', name: 'Rug Dodge', blurb: 'Catch the coins. Do not get rugged.', help: 'Left and right arrows, or drag on the screen.', pad: ['left', 'right'], create: dodge },
     { id: 'bricks', name: 'Brick Breaker', blurb: 'Keep the ball up and clear the wall.', help: 'Left and right arrows, or drag on the screen.', pad: ['left', 'right'], create: bricks },
