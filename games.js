@@ -140,7 +140,7 @@
   }
 
   // ---- Sky Hop ----
-  // An endless climb. The robot bounces by itself; the player only steers. Heights are measured upwards from the floor.
+  // An endless climb. The mech bounces by itself; the player only steers. Heights are measured upwards from the floor.
   function hop(rnd) {
     var s = { score: 0, over: false };
     var G = 1500, JUMP = 620, SPRING = 960, SPEED = 340, PW = 70, FEET = 14;
@@ -196,14 +196,46 @@
       grow();
       if (y < cam - 40) s.over = true;
     };
+    // The mech, drawn from its feet up. Shapes are given from the centre line, with y rising from the soles.
     function robot(g, cx, feet) {
-      var t = feet - 34;
-      box(g, cx - 1.5, t - 9, 3, 9, INK); dot(g, cx, t - 11, 4, GOLD);            // antenna
-      box(g, cx - 15, t, 30, 25, TEAL); box(g, cx - 19, t + 7, 4, 10, VIOLET); box(g, cx + 15, t + 7, 4, 10, VIOLET);
-      box(g, cx - 11, t + 4, 22, 15, BG);                                           // screen face
-      box(g, cx - 7 + face * 2, t + 8, 4, 5, INK); box(g, cx + 3 + face * 2, t + 8, 4, 5, INK);
-      var squash = vy > JUMP * 0.6 ? 9 : 5;                                         // the spring it hops on
-      box(g, cx - 7, t + 25, 14, 3, INK); box(g, cx - 3, t + 28, 6, squash - 3, VIOLET); box(g, cx - 9, t + 25 + squash, 18, 4, PINK);
+      var rising = vy > 0, tuck = rising ? 3 : 0, K = 1.2; // K sizes the whole mech
+      function plate(colour, pts) {
+        g.beginPath();
+        pts.forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](cx + p[0] * K, feet - p[1] * K); });
+        g.closePath(); g.fillStyle = colour; g.fill();
+        g.lineWidth = 1.5; g.strokeStyle = '#05040c'; g.stroke();
+      }
+      [-1, 1].forEach(function (m) {
+        // thruster pack behind the shoulders, with a flame on the way up
+        if (rising) {
+          var len = 12 + Math.min(1.2, vy / JUMP) * 10 + Math.sin(time * 60 + m) * 3;
+          plate(PINK, [[m * 22, 25], [m * 31, 25], [m * 29, 25 - len]]);
+          plate(GOLD, [[m * 24, 25], [m * 29, 25], [m * 28, 25 - len * 0.55]]);
+        }
+        plate('#5a4a9e', [[m * 11, 38], [m * 30, 43], [m * 31, 24], [m * 14, 21]]);
+        // legs: thigh, shin guard and a wide foot
+        plate('#8d93b8', [[m * 3, 17], [m * 9, 17], [m * 11, 9 + tuck], [m * 5, 9 + tuck]]);
+        plate(VIOLET, [[m * 4, 11 + tuck], [m * 12, 11 + tuck], [m * 13, 3 + tuck], [m * 5, 3 + tuck]]);
+        plate(INK, [[m * 3, 4 + tuck], [m * 13, 4 + tuck], [m * 17, tuck], [m * 3, tuck]]);
+      });
+      // hips and chest armour with a glowing core
+      plate('#8d93b8', [[-8, 20], [8, 20], [5, 14], [-5, 14]]);
+      plate(TEAL, [[-15, 36], [15, 36], [10, 20], [-10, 20]]);
+      plate('#1d8f80', [[-10, 24], [10, 24], [8, 20], [-8, 20]]);
+      plate(GOLD, [[0, 33], [4, 29], [0, 25], [-4, 29]]);
+      // shoulder plates and fists
+      [-1, 1].forEach(function (m) {
+        plate('#8d93b8', [[m * 15, 31], [m * 19, 31], [m * 20, 22], [m * 16, 22]]);
+        plate(INK, [[m * 15, 23], [m * 21, 23], [m * 21, 17], [m * 15, 17]]);
+        plate(VIOLET, [[m * 10, 40], [m * 20, 38], [m * 22, 30], [m * 13, 31]]);
+        plate(GOLD, [[m * 13, 39], [m * 19, 38], [m * 19, 36], [m * 13, 37]]);
+      });
+      // helmet with a crest, and a visor that looks the way it is steering
+      plate(GOLD, [[-1, 49], [-12, 58], [-8, 45]]);
+      plate(GOLD, [[1, 49], [12, 58], [8, 45]]);
+      plate('#c9cdea', [[-6, 50], [6, 50], [10, 44], [8, 36], [-8, 36], [-10, 44]]);
+      plate('#05040c', [[-8, 45], [8, 45], [6, 40], [-6, 40]]);
+      box(g, cx + (face * 2 - 5) * K, feet - 44 * K, 10 * K, 3 * K, PINK);
     }
     s.draw = function (g) {
       var sy = function (v) { return H - (v - cam); };
@@ -217,7 +249,7 @@
       });
       robot(g, x, sy(y));
       // Near an edge, draw the other half on the far side.
-      if (x < 20) robot(g, x + W, sy(y)); else if (x > W - 20) robot(g, x - W, sy(y));
+      if (x < 38) robot(g, x + W, sy(y)); else if (x > W - 38) robot(g, x - W, sy(y));
     };
     s.state = function () { return { x: x, y: y, vy: vy, cam: cam, ledges: ledges.map(function (k) { return { x: k.x + k.w / 2, y: k.y, kind: k.kind }; }) }; };
     return s;
