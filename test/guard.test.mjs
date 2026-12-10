@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { Keypair, PublicKey, SystemProgram, TransactionInstruction, TransactionMessage } from '@solana/web3.js';
 import { NATIVE_MINT, getAssociatedTokenAddressSync } from '@solana/spl-token';
 import { inspect } from '../src/guard.js';
+import { readVaults } from '../src/vaults.js';
 
 const user = Keypair.generate().publicKey, mint = Keypair.generate().publicKey, platform = Keypair.generate().publicKey;
 const program = new PublicKey('DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6');
@@ -20,4 +21,11 @@ assert.throws(() => run([launch, pay(Keypair.generate().publicKey, 1)]), /SOL tr
 assert.throws(() => run([pay(wsol, 1000)]), /no launch/);
 assert.throws(() => run([launch, new TransactionInstruction({ programId: Keypair.generate().publicKey, keys: [], data: Buffer.alloc(0) })]), /unknown program/);
 
-console.log('Guard tests passed');
+// Money in either fee vault is counted, even when the other vault exists and is empty.
+const two = { sdk: 'old', upgraded: 'new' }, holding = (b) => (key) => Promise.resolve(b[key] || 0);
+readVaults(two, holding({ old: 0.00025 })).then(async (v) => {
+  assert.deepStrictEqual(v, { total: 0.00025, upgraded: false });
+  assert.deepStrictEqual(await readVaults(two, holding({ new: 2 })), { total: 2, upgraded: true });
+  assert.deepStrictEqual(await readVaults(two, holding({ old: 1, new: 3 })), { total: 4, upgraded: true });
+  console.log('Guard and vault tests passed');
+}).catch((e) => { console.error(e); process.exit(1); });

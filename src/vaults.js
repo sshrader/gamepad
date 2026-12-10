@@ -11,6 +11,13 @@ export const vaultPair = {
   creator: (program, creator, quote) => ({ sdk: getPdaCreatorVault(program, creator, quote).publicKey, upgraded: pda('creator_fee_vault_seed', creator, quote, program) })
 };
 
+// Either vault can hold money, and both can exist at once, so both are read. `balance` gives 0 for a missing account.
+// A claim takes from the fuller one; after it, the next claim takes the other.
+export async function readVaults(pair, balance) {
+  const [old, newer] = await Promise.all([balance(pair.sdk), balance(pair.upgraded)]);
+  return { total: old + newer, upgraded: newer > old };
+}
+
 // Replaces account addresses in the launch program's own instructions. Nothing else in them changes.
 export function swapKeys(instructions, program, pairs) {
   for (const ix of instructions) {

@@ -8,7 +8,7 @@ import {
 } from '@raydium-io/raydium-sdk-v2';
 import BN from 'bn.js';
 import { checkLaunchTx, MAX_BATCH } from './guard.js';
-import { vaultPair, swapKeys, withUpgradedVaults } from './vaults.js';
+import { vaultPair, readVaults, swapKeys, withUpgradedVaults } from './vaults.js';
 import { PUBLIC_DEVNET, signInTime, explorerTx, message, open, phase, sendAndPoll, signAndSend } from './common.js';
 
 const COST_PER_COIN = 0.03; // rough rent and network fees for one launch, in SOL
@@ -138,18 +138,15 @@ const vaultBalance = async (conn, vault) => {
   return info ? Number((await conn.getTokenAccountBalance(vault)).value.uiAmountString) : 0;
 };
 
-// The upgraded program's vault is used once it exists; otherwise the address the SDK knows.
-async function liveVault(conn, pair) { return (await conn.getAccountInfo(pair.upgraded)) ? { key: pair.upgraded, upgraded: true } : { key: pair.sdk, upgraded: false }; }
+const liveVault = (conn, pair) => readVaults(pair, (key) => vaultBalance(conn, key));
 
 export async function creatorFees(cluster, programId, address) {
   const { conn } = await open(cluster);
-  const v = await liveVault(conn, vaultPair.creator(new PublicKey(programId), new PublicKey(address), NATIVE_MINT));
-  return vaultBalance(conn, v.key);
+  return (await liveVault(conn, vaultPair.creator(new PublicKey(programId), new PublicKey(address), NATIVE_MINT))).total;
 }
 export async function platformFees(cluster, programId, platformId) {
   const { conn } = await open(cluster);
-  const v = await liveVault(conn, vaultPair.platform(new PublicKey(programId), new PublicKey(platformId), NATIVE_MINT));
-  return vaultBalance(conn, v.key);
+  return (await liveVault(conn, vaultPair.platform(new PublicKey(programId), new PublicKey(platformId), NATIVE_MINT))).total;
 }
 
 // A claim states its own compute limit and priority fee, so the wallet has less to work out before it shows the fee.
@@ -192,7 +189,14 @@ export async function createPlatform({ cluster, programId, wallet, user, web, im
   const { cfg, conn } = await open(cluster);
   const userKey = new PublicKey(user), program = new PublicKey(programId);
   const platformId = getPdaPlatformId(program, userKey).publicKey;
-  if (await conn.getAccountInfo(platformId)) { step('Platform')('ok', 'This wallet already has a platform account'); return platformId.toBase58(); }
+  // A wallet can hold only one platform account, so an existing one is reported as it is, never changed.
+  const existing = await conn.getAccountInfo(platformId);
+  if (existing) {
+    const p = PlatformConfig.decode(existing.data), pct = (rate) => Number(rate.toString()) / 10000 + '%';
+    const name = new TextDecoder().decode(Uint8Array.from(p.name)).replace(/\0+$/, '');
+    step('Platform')('warn', 'Nothing was created. This wallet already has a platform account, "' + name + '", with a platform fee of ' + pct(p.feeRate) + ' and a creator fee of ' + pct(p.creatorFeeRate) + '. The fees typed above were not applied. For different fees, connect a different wallet.');
+    return platformId.toBase58();
+  }
   if (!(feeBps >= 0 && feeBps <= 200)) throw new Error('The platform fee must be 0 to 2%.');
   if (!(creatorFeeBps >= 0 && creatorFeeBps <= 50)) throw new Error('The creator fee must be 0 to 0.5%.');
   const raydium = await loadRaydium(cfg, conn, userKey);
