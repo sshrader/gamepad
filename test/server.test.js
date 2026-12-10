@@ -98,7 +98,7 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
   const after = await state();
   check('three launches are on the list', after.count === 3);
 
-  for (const p of ['/', '/coin/' + la.mint, '/admin', '/app.js', '/games.js', '/share-card.png', '/style.css', '/favicon.svg', '/favicon.ico']) check('serves ' + p, (await fetch(base + p)).status === 200);
+  for (const p of ['/', '/coin/' + la.mint, '/admin', '/app.js', '/games.js', '/fonts/orbitron-latin-900.woff2', '/fonts/chakra-petch-latin-400.woff2', '/share-card.png', '/style.css', '/favicon.svg', '/favicon.ico']) check('serves ' + p, (await fetch(base + p)).status === 200);
   process.env.PUBLIC_URL = 'https://pad.example';
   const home = await (await fetch(base + '/')).text();
   check('share tags point at this site', home.includes('https://pad.example/share-card.png') && !home.includes('__BASE__'));

@@ -155,7 +155,7 @@ function loadBook(c) {
 function saveBook(c, d) { const f = bookFile(c); fs.writeFileSync(f + '.tmp', JSON.stringify(d)); fs.renameSync(f + '.tmp', f); }
 const holdFor = (d, token) => { for (const k of Object.keys(d.holds)) if (d.holds[k].token === token) return { slot: k, hold: d.holds[k] }; return null; };
 const nextId = (d) => String(Object.keys(d.launched).reduce((m, k) => Math.max(m, Number(k) || 0), 0) + 1);
-const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#ffcf3f"/><rect x="8" y="20" width="48" height="26" rx="13" fill="#141029"/><path d="M20 27v12M14 33h12" stroke="#ffcf3f" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="36" r="3.5" fill="#ffcf3f"/><circle cx="47" cy="29" r="3.5" fill="#ffcf3f"/></svg>';
+const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#22e8ff"/><rect x="8" y="20" width="48" height="26" rx="13" fill="#100d22"/><path d="M20 27v12M14 33h12" stroke="#22e8ff" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="36" r="3.5" fill="#22e8ff"/><circle cx="47" cy="29" r="3.5" fill="#22e8ff"/></svg>';
 const shortAddr = (a) => a.slice(0, 4) + '…' + a.slice(-4);
 
 const platformFor = (c) => c.platformId || RAYDIUM_PLATFORM[c.cluster];
@@ -558,6 +558,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/admin') return page(req, res, path.join(__dirname, 'admin.html'), { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
     if (p === '/api/health') return send(res, 200, { ok: true });
     if (p === '/style.css') return serveStatic(res, path.join(__dirname, 'style.css'), 'text/css; charset=utf-8', { 'Cache-Control': 'no-cache' });
+    { const fm = /^\/fonts\/((?:orbitron|chakra-petch)-latin-\d00)\.woff2$/.exec(p); if (fm) return serveStatic(res, path.join(__dirname, 'fonts', fm[1] + '.woff2'), 'font/woff2', { 'Cache-Control': 'public, max-age=604800' }); }
     if (p === '/app.js' || p === '/games.js') return serveStatic(res, path.join(__dirname, p.slice(1)), 'application/javascript; charset=utf-8', { 'Cache-Control': 'no-cache' });
     if (p === '/launch.js') {
       if (!fs.existsSync(LAUNCH_JS)) return send(res, 404, 'Not built yet. Run npm run build.');

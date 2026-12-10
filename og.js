@@ -1,9 +1,9 @@
 'use strict';
-// Game Pad's icon (apple-touch-icon and favicon.ico): a controller on a gold tile, drawn pixel by pixel.
+// Game Pad's icon (apple-touch-icon and favicon.ico): a controller on a neon tile, drawn pixel by pixel.
 const { encodePng } = require('./png');
 
 function render(size) {
-  const D = [20, 16, 41], G = [255, 207, 63], px = Buffer.alloc(size * size * 3);
+  const D = [16, 13, 34], G = [34, 232, 255], px = Buffer.alloc(size * size * 3);
   const near = (u, v, x1, y1, x2, y2, r) => Math.hypot(u - Math.max(x1, Math.min(x2, u)), v - Math.max(y1, Math.min(y2, v))) <= r;
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const u = (x + 0.5) * 64 / size, v = (y + 0.5) * 64 / size;

@@ -1,20 +1,31 @@
-/* Game Pad: arcade night, coin gold, a little pink and teal. */
+/* Game Pad: neon arcade. Cyan and hot pink on near black, lime for scores. */
+@font-face{font-family:'Orbitron';font-weight:700;font-display:swap;src:url(/fonts/orbitron-latin-700.woff2) format('woff2')}
+@font-face{font-family:'Orbitron';font-weight:900;font-display:swap;src:url(/fonts/orbitron-latin-900.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-weight:400;font-display:swap;src:url(/fonts/chakra-petch-latin-400.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-weight:500;font-display:swap;src:url(/fonts/chakra-petch-latin-500.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-weight:600;font-display:swap;src:url(/fonts/chakra-petch-latin-600.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-weight:700;font-display:swap;src:url(/fonts/chakra-petch-latin-700.woff2) format('woff2')}
 :root{
   color-scheme:dark;
-  --page:#0d0a1c;--panel:#161129;--raise:#211a3d;--field:#090714;--line:#41346f;--line2:#2a2249;
-  --ink:#f6f3ff;--dim:#a9a1cc;--accent:#ffcf3f;--accent2:#ffe08a;--onaccent:#1b1300;--teal:#3fe0c5;--glaze:#ffcf3f;--link:#ffd966;--good:#7ee8a0;--bad:#ffb4a2;--warn:#ffd21f;--pink:#ff5d8f;
-  --sans:Inter,'Inter Display',system-ui,-apple-system,'Segoe UI',sans-serif;--head:Inter,'Inter Display',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --page:#07060f;--panel:#100d22;--raise:#1a1538;--field:#05040b;--line:#3b2d7a;--line2:#241c4d;
+  --ink:#f2f4ff;--dim:#a3a6d4;--accent:#22e8ff;--accent2:#8ff4ff;--onaccent:#031318;--teal:#b6ff3b;--glaze:#22e8ff;--link:#6cefff;--good:#8dffa8;--bad:#ff9fb0;--warn:#ffd21f;--pink:#ff2e97;
+  --sans:'Chakra Petch',system-ui,-apple-system,'Segoe UI',sans-serif;--head:Orbitron,'Chakra Petch',system-ui,sans-serif;--mono:ui-monospace,'JetBrains Mono',Menlo,monospace;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font:15px/1.55 var(--sans);color:var(--ink);padding:0 16px 40px;min-height:100vh;
+body{margin:0;font:16px/1.55 var(--sans);color:var(--ink);padding:0 16px 40px;min-height:100vh;
   background:
-    radial-gradient(900px 620px at 88% -8%,rgba(255,207,63,.16),transparent 62%),
-    radial-gradient(700px 500px at 10% 108%,rgba(139,108,255,.14),transparent 60%),
-    repeating-linear-gradient(90deg,rgba(255,207,63,.045) 0 1px,transparent 1px 76px),
-    linear-gradient(180deg,#141029 0%,var(--page) 55%,#080612 100%);
+    radial-gradient(900px 560px at 90% -10%,rgba(255,46,151,.2),transparent 62%),
+    radial-gradient(800px 560px at 0% 20%,rgba(34,232,255,.12),transparent 60%),
+    linear-gradient(180deg,#0e0a22 0%,var(--page) 55%,#05040b 100%);
   background-attachment:fixed}
-body:before{content:'';display:block;height:2px;margin:0 -16px;background:linear-gradient(90deg,transparent,var(--accent) 70%,var(--accent2))}
+body:before{content:'';display:block;height:3px;margin:0 -16px;background:linear-gradient(90deg,var(--accent),#8b5cff 50%,var(--pink))}
+/* a neon floor running away to the horizon */
+body:after{content:'';position:fixed;z-index:-1;pointer-events:none;left:-50%;right:-50%;bottom:0;height:46vh;
+  background:linear-gradient(90deg,rgba(34,232,255,.28) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(rgba(255,46,151,.34) 1px,transparent 1px) 0 0/64px 64px;
+  transform:perspective(340px) rotateX(58deg);transform-origin:bottom;
+  -webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%);animation:floor 3s linear infinite}
+@keyframes floor{to{background-position:0 64px,0 64px}}
 [hidden]{display:none!important}
 a{color:var(--link);text-underline-offset:3px}a:hover{color:var(--ink)}
 :focus-visible{outline:2px solid var(--glaze);outline-offset:2px}
@@ -62,10 +73,10 @@ table.form td.h{color:var(--dim);font-size:13px;width:30%;padding:7px 0 7px 8px}
 .req{color:var(--glaze)}
 input[type=text],input[type=password],textarea,select{font:15px var(--sans);color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;max-width:420px}
 input.short{max-width:140px}
-input::placeholder,textarea::placeholder{color:#706899}
+input::placeholder,textarea::placeholder{color:#6d6fa6}
 textarea{min-height:68px;resize:vertical}
-input[type=text]:hover,textarea:hover{border-color:#6a56ad}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(255,207,63,.35)}
+input[type=text]:hover,textarea:hover{border-color:#5a46b0}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(34,232,255,.35)}
 input[type=file]{font:13px var(--sans);color:var(--dim);max-width:100%}
 input[type=file]::file-selector-button{font:600 13px var(--sans);color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:9px;padding:8px 12px;margin-right:10px;cursor:pointer}
 details{margin-top:10px;border-top:1px solid var(--line2);padding-top:10px}
@@ -121,7 +132,7 @@ button.warn,.adm button.warn{color:var(--bad);border-color:#d98f7d;background:tr
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .msg{font-size:14px;min-height:1.4em;font-weight:600}.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
 .note{font-size:13px;color:var(--dim)}.note b{color:var(--ink)}
-.log{font:12.5px/1.6 var(--mono);display:grid;gap:2px;overflow-wrap:anywhere;background:#0f0b22;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.log{font:12.5px/1.6 var(--mono);display:grid;gap:2px;overflow-wrap:anywhere;background:#0b0919;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
 .log:empty{display:none}
 .log div:before{content:'● ';color:var(--glaze)}
 .log .ok:before{content:'✓ ';color:var(--good)}.log .err{color:var(--bad)}.log .err:before{content:'✕ ';color:var(--bad)}.log .warn{color:var(--warn)}.log .warn:before{content:'! ';color:var(--warn)}
@@ -201,7 +212,7 @@ body.app:before{margin:0 0 0 -220px;position:relative;z-index:4}
 .side .nav{display:flex;flex-direction:column;gap:3px}
 .side .nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;color:var(--dim);text-decoration:none;font-weight:600}
 .side .nav a:hover{color:var(--ink);background:var(--panel)}
-.side .nav a.on{color:var(--accent);background:linear-gradient(90deg,rgba(255,207,63,.16),rgba(255,207,63,.03));box-shadow:inset 2px 0 0 var(--accent)}
+.side .nav a.on{color:var(--accent);background:linear-gradient(90deg,rgba(34,232,255,.16),rgba(34,232,255,.03));box-shadow:inset 2px 0 0 var(--accent)}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sidefoot{margin-top:auto;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center}
 .sidefoot .linkbtn{border-radius:999px;padding:9px 14px}
@@ -240,7 +251,7 @@ body.app:before{margin:0 0 0 -220px;position:relative;z-index:4}
 .gpad .btn{flex:1;max-width:96px;font-size:22px;padding:12px;touch-action:none;user-select:none}
 .cta{position:relative;display:flex;gap:10px;justify-content:flex-start;flex-wrap:wrap}
 .cta .btn{border-radius:999px}
-.cta .btn.go{box-shadow:0 10px 30px -8px rgba(255,207,63,.55)}
+.cta .btn.go{box-shadow:0 10px 30px -8px rgba(34,232,255,.55)}
 /* newest coins */
 .ticker{overflow:hidden;margin:0 0 26px}
 .ticker.move{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -263,5 +274,47 @@ body.app:before{margin:0 0 0 -220px;position:relative;z-index:4}
 .coincard .tick{font-size:13px;margin:0}
 .meta2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.meta2 .chip{font-size:12px;padding:1px 9px;background:var(--field)}
 
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.route path,.trk{animation:none!important}.ticker{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}body:after,.route path,.trk{animation:none!important}.ticker{overflow-x:auto}}
 @media(max-width:520px){.stagehead h2{flex-basis:100%}.scores{flex:1}}
+
+/* ---- gamer skin ---- */
+.brand{text-transform:uppercase;letter-spacing:.06em;font-weight:900}
+.side .brand{font-size:15px;gap:10px}
+.brand svg{filter:drop-shadow(0 0 8px rgba(34,232,255,.7))}
+.side .nav a{text-transform:uppercase;letter-spacing:.08em;font-size:14px;border-radius:4px}
+.side .nav a.on{text-shadow:0 0 12px rgba(34,232,255,.8);box-shadow:inset 3px 0 0 var(--accent)}
+.sidefoot .linkbtn,.sidefoot .linkbtn:hover{border-radius:4px}
+.linkbtn{text-transform:uppercase;letter-spacing:.06em;border-radius:4px}
+.btn,button.go,button.warn,.adm button{border-radius:4px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.btn.go,button.go,.cta .btn,.adm button.go{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.cta .btn:not(.go){background:var(--pink);border-color:var(--pink);color:#17010b}
+.cta .btn:not(.go):hover{background:#ff67b4;color:#17010b}
+.cta .btn.go{box-shadow:none}
+.btn.go:focus-visible,button.go:focus-visible,.cta .btn:focus-visible{outline:3px solid var(--onaccent);outline-offset:-6px}
+.step,.review,.welcome,.coin .box,.coincard,.pill,.feerow,.bottom,.result,.log,.aicard,.tile,.ca,.notice{border-radius:6px}
+input[type=text],input[type=password],textarea,select{border-radius:4px}
+.step h3,.sect h2,.coin h2,.review h3{text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.step h3{font-size:15px}.sect h2{font-size:23px}
+.intro{padding:14px 0 28px}
+.kicker{margin:0 0 12px;font:700 13px var(--head);letter-spacing:.32em;text-transform:uppercase;color:var(--teal);animation:blink 1.6s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.35}}
+.intro h1{font:900 clamp(27px,4.3vw,50px)/1.16 var(--head);text-transform:uppercase;letter-spacing:.01em;text-shadow:3px 0 0 rgba(255,46,151,.75),-3px 0 0 rgba(34,232,255,.75)}
+.intro h1 span{display:block;color:var(--accent);text-shadow:0 0 22px rgba(34,232,255,.75)}
+.games{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.gamecard{padding:0 0 12px;gap:6px;border-radius:8px;border-color:var(--line);overflow:hidden;background:linear-gradient(180deg,var(--raise),var(--panel));transition:transform .15s,box-shadow .15s,border-color .15s}
+.gamecard:hover,.gamecard.on,.gamecard:focus-visible{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 28px rgba(34,232,255,.45);transform:translateY(-4px)}
+.gamecard canvas{display:block;width:100%;height:auto;aspect-ratio:16/11;object-fit:contain;background:#0a0816;border-bottom:2px solid var(--line)}
+.gamecard b,.gamecard span,.gamecard i,.gamecard em{margin:0 14px}
+.gamecard b{margin-top:6px;font:700 15px var(--head);text-transform:uppercase;letter-spacing:.05em}
+.gamecard i{font:700 12px var(--head);color:var(--teal);letter-spacing:.1em;text-transform:uppercase}
+.gamecard em{font:700 12px var(--head);font-style:normal;letter-spacing:.2em;color:var(--pink);text-transform:uppercase}
+.stagehead h2{font-size:17px;text-transform:uppercase;letter-spacing:.05em}
+.scores{font:700 12px var(--head);text-transform:uppercase;letter-spacing:.08em}.scores b{color:var(--teal);font-size:15px}
+.screen canvas{border-color:var(--accent);border-radius:8px;box-shadow:0 0 34px rgba(34,232,255,.35)}
+.screen:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:8px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+.gover{border-radius:8px;z-index:1}
+.gover b{font:900 24px var(--head);text-transform:uppercase;text-shadow:0 0 18px var(--pink);text-align:center;padding:0 16px}
+.visitors{font:700 12px var(--head);letter-spacing:.14em;text-transform:uppercase}
+.visitors b{color:var(--teal);font-size:17px;text-shadow:0 0 12px rgba(182,255,59,.6)}
+@media(max-width:820px){.side .nav a{letter-spacing:.02em;font-size:13px;padding:8px 6px}}
+@media(prefers-reduced-motion:reduce){.kicker{animation:none}.gamecard{transition:none}.gamecard:hover{transform:none}}

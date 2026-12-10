@@ -325,11 +325,21 @@
   // Called when the visitor leaves the Play tab.
   function stop() { pause(); release(); }
 
+  // A still from the game itself, a moment after it starts.
+  function preview(x) {
+    var c = document.createElement('canvas'), n = 7;
+    c.width = W; c.height = H; c.setAttribute('aria-hidden', 'true');
+    var still = x.create(function () { n = (n * 16807) % 2147483647; return n / 2147483647; });
+    for (var i = 0; i < ({ dodge: 330, bricks: 130 }[x.id] || 40); i++) still.step(1 / 120);
+    var cg = c.getContext('2d'); box(cg, 0, 0, W, H, BG); still.draw(cg);
+    return c;
+  }
   function drawCards() {
     var list = $('games'); list.textContent = '';
     GAMES.forEach(function (x) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'gamecard' + (game === x ? ' on' : ''); b.dataset.game = x.id;
-      [['b', x.name], ['span', x.blurb], ['i', 'Best: ' + best(x.id, 0)]].forEach(function (p) { var e = document.createElement(p[0]); e.textContent = p[1]; b.appendChild(e); });
+      b.appendChild(preview(x));
+      [['b', x.name], ['span', x.blurb], ['i', 'Hi score ' + best(x.id, 0)], ['em', '\u25B6 Play']].forEach(function (p) { var e = document.createElement(p[0]); e.textContent = p[1]; b.appendChild(e); });
       b.addEventListener('click', function () { open(x.id); });
       list.appendChild(b);
     });
